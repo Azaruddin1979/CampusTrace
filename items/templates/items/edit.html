@@ -1,0 +1,43 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Item</title>
+    <link rel="stylesheet" href="{% static 'css/style_v1.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Edit Lost Item</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <input type="text"
+               name="item_name"
+               value="{{ item.item_name }}">
+
+        <textarea name="description">{{ item.description }}</textarea>
+
+        {% if item.image %}
+            <img src="{{ item.image.url }}" width="200">
+            <br><br>
+        {% endif %}
+
+        <input type="file" name="image">
+
+        <br><br>
+
+        <button type="submit">
+            Update
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

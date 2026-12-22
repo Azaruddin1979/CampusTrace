@@ -1,0 +1,119 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Found Items - CampusTrace</title>
+    <link rel="stylesheet" href="{% static 'css/style_v1.css' %}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+
+        <a href="{% url 'home' %}">
+            <button type="button">Home</button>
+        </a>
+
+        <a href="{% url 'lost' %}">
+            <button type="button">Lost Items</button>
+        </a>
+
+        <a href="{% url 'logout' %}">
+            <button type="button">Logout</button>
+        </a>
+
+    </div>
+
+    <h1>Report Found Item</h1>
+
+    <!-- ADD FOUND ITEM -->
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <input type="text"
+               name="item_name"
+               placeholder="Item Name"
+               required>
+
+        <textarea name="description"
+                  placeholder="Description"
+                  required></textarea>
+
+        <input type="file" name="image">
+
+        <button type="submit">Submit</button>
+
+    </form>
+
+    <br>
+
+    <!-- SEARCH -->
+    <form method="GET">
+
+        <input type="text"
+               name="search"
+               placeholder="Search Item">
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Found Items</h2>
+
+    <!-- DISPLAY ITEMS -->
+    {% for item in items %}
+
+    <div class="item-card">
+
+        <h3>{{ item.item_name }}</h3>
+
+        <p>{{ item.description }}</p>
+
+        {% if item.image %}
+            <img src="{{ item.image.url }}"
+                 width="200"
+                 alt="{{ item.item_name }}">
+        {% endif %}
+
+        <br><br>
+
+        <!-- EDIT -->
+        <a href="{% url 'editfound' item.id %}">
+            <button type="button">Edit</button>
+        </a>
+
+        <!-- DELETE FOUND ITEM -->
+        <a href="{% url 'deletefound' item.id %}"
+           onclick="return confirm('Are you sure you want to delete this found item?')">
+
+            <button type="button">Delete</button>
+
+        </a>
+
+    </div>
+
+    {% empty %}
+
+        <p>No found items available.</p>
+
+    {% endfor %}
+
+    <hr>
+
+    <p style="text-align:center;">
+        © 2026 CampusTrace <br>
+        Developed by Azaruddin
+    </p>
+
+</div>
+
+
+</body>
+</html>

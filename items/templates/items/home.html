@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusTrace</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 38px;
+            margin: 0;
+        }
+
+        .navbar {
+            background: #1e3a8a;
+            padding: 15px;
+            text-align: right;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .dashboard {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 35px 0;
+        }
+
+        .card {
+            background: white;
+            width: 250px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        }
+
+        .count {
+            font-size: 35px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .buttons a {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .matches {
+            margin-top: 50px;
+        }
+
+        .match-card {
+            background: white;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 900px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        }
+
+        .match-title {
+            color: green;
+            font-size: 25px;
+        }
+
+        .match-details {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .match-details > div {
+            flex: 1;
+            min-width: 250px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .match-details img {
+            width: 100%;
+            max-width: 250px;
+            height: 180px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .contact-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .no-match {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>CampusTrace</h1>
+    <p>Lost and Found Management System</p>
+</header>
+
+<div class="navbar">
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'lost' %}">Lost Items</a>
+    <a href="{% url 'found' %}">Found Items</a>
+    <a href="{% url 'logout' %}">Logout</a>
+</div>
+
+<div class="container">
+
+    <h2>Welcome to CampusTrace</h2>
+
+    <p>Find your lost belongings or help someone recover theirs.</p>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Lost Items</h3>
+            <div class="count">{{ lost_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Found Items</h3>
+            <div class="count">{{ found_count }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Matched Items</h3>
+            <div class="count">{{ matched_count }}</div>
+        </div>
+
+    </div>
+
+    <div class="buttons">
+        <a href="{% url 'lost' %}">Report Lost Item</a>
+        <a href="{% url 'found' %}">Report Found Item</a>
+    </div>
+
+    <div class="matches">
+
+        <h2>Automatic Item Matching</h2>
+
+        <p>CampusTrace automatically checks lost and found items.</p>
+
+        {% for match in matched_items %}
+
+        <div class="match-card">
+
+            <h3 class="match-title">🎉 Match Found!</h3>
+
+            <div class="match-details">
+
+                <div>
+                    <h3>Lost Item</h3>
+
+                    <h4>{{ match.lost_item.item_name }}</h4>
+
+                    <p>{{ match.lost_item.description }}</p>
+
+                    {% if match.lost_item.image %}
+                        <img src="{{ match.lost_item.image.url }}"
+                             alt="{{ match.lost_item.item_name }}">
+                    {% else %}
+                        <p>No lost item image uploaded.</p>
+                    {% endif %}
+
+                    <hr>
+
+                    <h4>Lost Item Owner</h4>
+
+                    {% if match.lost_item.user %}
+                        <p>{{ match.lost_item.user.username }}</p>
+                        <p>{{ match.lost_item.user.email }}</p>
+
+                        {% if match.lost_item.user.email %}
+                            <a class="contact-btn"
+                               href="mailto:{{ match.lost_item.user.email }}">
+                                Contact Lost Owner
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h3>Found Item</h3>
+
+                    <h4>{{ match.found_item.item_name }}</h4>
+
+                    <p>{{ match.found_item.description }}</p>
+
+                    {% if match.found_item.image %}
+                        <img src="{{ match.found_item.image.url }}"
+                             alt="{{ match.found_item.item_name }}">
+                    {% else %}
+                        <p>No found item image uploaded.</p>
+                    {% endif %}
+
+                    <hr>
+
+                    <h4>Found Item Owner</h4>
+
+                    {% if match.found_item.user %}
+                        <p>{{ match.found_item.user.username }}</p>
+                        <p>{{ match.found_item.user.email }}</p>
+
+                        {% if match.found_item.user.email %}
+                            <a class="contact-btn"
+                               href="mailto:{{ match.found_item.user.email }}">
+                                Contact Finder
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <h3 style="color:green;">
+                ✅ Matching item successfully identified!
+            </h3>
+
+            <p>
+                Email Notification:
+                {% if match.email_sent %}
+                    <strong style="color:green;">Sent</strong>
+                {% else %}
+                    <strong style="color:red;">Not Sent</strong>
+                {% endif %}
+            </p>
+
+        </div>
+
+        {% empty %}
+
+        <div class="no-match">
+            <h3>No Matching Items Found</h3>
+            <p>Currently there are no matching lost and found items.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 CampusTrace</p>
+    <p>Developed by Azaruddin</p>
+</footer>
+
+</body>
+</html>
